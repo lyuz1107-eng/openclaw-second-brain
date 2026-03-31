@@ -1,0 +1,16 @@
+{
+  "_comment": "Merge these additions into your ~/.claude/settings.json",
+  "permissions": {
+    "allow": ["Bash(*)"],
+    "additionalDirectories": [
+      "/Users/YOUR_USERNAME/.openclaw",
+      "/Users/YOUR_USERNAME/Documents/Obsidian Vault"
+    ]
+  },
+  "mcpServers": {
+    "obsidian": {
+      "command": "npx",
+      "args": ["-y", "obsidian-mcp", "/Users/YOUR_USERNAME/Documents/Obsidian Vault"]
+    }
+  }
+}

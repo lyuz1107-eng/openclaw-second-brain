@@ -1,0 +1,27 @@
+# Personal data — never commit these
+*.env
+*.key
+*.pem
+auth.json
+auth-profiles.json
+models.json
+openclaw.json
+jobs.json
+*.db
+*.sqlite
+
+# Secrets
+*token*
+*apikey*
+*api_key*
+*secret*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Cache
+__pycache__/
+*.pyc
+.cache/
+embeddings.json

@@ -1,0 +1,6 @@
+{
+  "_comment": "Add this entry to your openclaw.json agents.list array",
+  "id": "your-archive-agent-id",
+  "name": "Your Archive Agent Name",
+  "workspace": "/Users/YOUR_USERNAME/.openclaw/workspace-YOUR_AGENT"
+}

@@ -1,0 +1,12 @@
+{
+  "_comment": "Add this entry to your openclaw.json bindings array",
+  "agentId": "your-archive-agent-id",
+  "match": {
+    "channel": "discord",
+    "accountId": "default",
+    "peer": {
+      "kind": "channel",
+      "id": "YOUR_DISCORD_CHANNEL_ID"
+    }
+  }
+}
