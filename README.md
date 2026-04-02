@@ -4,9 +4,12 @@ A template for building an AI-powered personal knowledge base using **OpenClaw**
 
 ## What This Does
 
-- **Archive Agent**: A Discord-connected OpenClaw agent that automatically classifies and archives anything you drop into a channel
+- **Archive Agent**: An OpenClaw agent (Discord or Telegram) that automatically classifies and archives anything you drop in
 - **Dynamic Classification**: No fixed taxonomy — the agent reads content and creates folder categories on the fly
+- **Document Pipeline**: PDF/EPUB processing with text extraction, content summary, and original file linking in Obsidian
 - **Project Scaffolding**: Say "new project: X" and the agent builds the full folder structure + Obsidian index page
+- **Telegram Support**: Full Telegram bot support including file download (with `forwardMessage` workaround for file_id)
+- **Desktop Transit Folder**: Drop large files (>20MB) or batches on your Desktop; the agent processes them on a daily cron schedule
 - **Semantic Search**: Local embeddings via Ollama (`nomic-embed-text`) for searching your vault
 - **Claude Code Integration**: Slash commands for inbox processing, session resume, and memory preservation
 
@@ -15,7 +18,7 @@ A template for building an AI-powered personal knowledge base using **OpenClaw**
 - [OpenClaw](https://openclaw.ai) installed and configured
 - [Obsidian](https://obsidian.md) with a vault set up
 - [Ollama](https://ollama.ai) with `nomic-embed-text` model (for semantic search)
-- A Discord server with a dedicated channel for the archive agent
+- A Discord server or Telegram bot for the archive agent
 - Claude Code CLI
 
 ## Setup
@@ -114,13 +117,15 @@ launchctl start ai.openclaw.gateway
 
 ## Usage
 
-### Drop anything into your Discord channel:
+### Drop anything into your Discord or Telegram channel:
 
 | What you drop | What happens |
 |--------------|--------------|
-| Article / PDF | Agent reads it, classifies, creates note in auto-detected category |
+| PDF / EPUB (≤20MB via Telegram) | Text extracted, classified, archived with content summary + original file link in Obsidian |
+| PDF / EPUB (>20MB) | Copy to `~/Desktop/TransitFolder/` → auto-processed by daily cron |
+| Text / article / link | Classified, note created in auto-detected category |
 | "New project: Tour La Villette" | Builds full folder structure + Obsidian project page |
-| `.dwg` file + project name | Downloaded and saved to project's CAD/ folder |
+| `.dwg` / `.stl` file | Saved to project's CAD/ or 3D/ folder + Obsidian index card |
 | Skill `.md` file | Saved to `~/.openclaw/skills/` + Obsidian index |
 | Script / app | Saved to `~/Documents/Tools/` + Obsidian index |
 
@@ -167,9 +172,49 @@ python3 ~/.openclaw/scripts/obsidian-index.py --search "your query"
 ## Key Design Decisions
 
 - **Dynamic classification**: No predefined taxonomy. The agent reads content and decides the best category, creating folders as needed.
+- **Original file always linked**: Every archived document note includes a `[[filename.pdf]]` wiki-link so you can open the original from Obsidian in one click.
 - **Local-first**: Semantic search runs fully locally via Ollama — no cloud API calls for indexing.
 - **Files stay on disk**: The agent archives files to their proper location on your computer, with Obsidian notes as index cards pointing to them.
 - **Project scaffolding**: Mentioning a project name triggers automatic folder structure creation for architecture, app, or creative projects.
+- **Telegram-native**: Works via Telegram bots with the `forwardMessage` trick to recover file_id (OpenClaw doesn't pass it directly).
+- **Large file fallback**: Desktop Transit Folder + daily cron handles anything that can't go through Telegram's 20MB API limit.
+
+## Changelog
+
+### v2.0 — 2026-04-02
+
+**Telegram file handling**
+- Added `forwardMessage` workaround: OpenClaw passes `<media:document>` without file_id; the agent now recovers it via the Telegram API using `message_id`
+- Added 20MB file size check with user-friendly error message
+- Added Desktop Transit Folder as fallback for large files
+
+**Document archive pipeline (PDF / EPUB)**
+- Full text extraction from first 5 pages (pdfplumber / PyPDF2 / zipfile)
+- Content-based classification (not just filename)
+- Original file copied to Obsidian vault directory (accessible from Obsidian)
+- Note always includes `[[filename.pdf]]` wiki-link for one-click original access
+- Reply includes content summary + extracted keywords
+
+**Non-readable file support (DWG / STL / SKP)**
+- Classification by file extension
+- Routing to project-specific subdirectories
+- Obsidian index card with file link
+
+**Daily Transit Folder cron**
+- `~/Desktop/TransitFolder/` scanned daily at configurable time
+- Full pipeline per file, deleted from transit after success
+- Summary report delivered via Telegram
+
+**Note format**
+- All archived notes now include "Original File" section at the top with wiki-link
+
+### v1.0 — 2026-03-31
+
+- Initial release
+- Archive agent for Discord with dynamic classification
+- Project scaffolding (Architecture / App / Creative)
+- Obsidian semantic search via Ollama
+- Claude Code slash commands
 
 ## License
 
